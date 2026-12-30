@@ -1,3 +1,4 @@
+import html
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters
@@ -124,7 +125,7 @@ async def show_profile(query, context):
         
         text = (
             f"👨‍💻 Your Developer Profile\n\n"
-            f"🆔 Anonymous Dev ID: `{user.anonymous_id}`\n\n"
+            f"🆔 Anonymous Dev ID: <code>{user.anonymous_id}</code>\n\n"
             f"📊 Tech Confession Stats:\n"
             f"• Total Confessions: {len(confessions)}\n"
             f"• ⏳ Under Review: {pending}\n"
@@ -136,10 +137,11 @@ async def show_profile(query, context):
         for confession in confessions[:5]:
             status_emoji = {"pending": "⏳", "approved": "✅", "declined": "❌"}[confession.status]
             number = f"#{confession.confession_number}" if confession.confession_number else "N/A"
-            text += f"\n{status_emoji} {number}: {confession.text[:50]}..."
+            preview = html.escape(confession.text[:50])
+            text += f"\n{status_emoji} {number}: {preview}..."
         
         keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
-        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard), parse_mode="Markdown")
+        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard), parse_mode="HTML")
     finally:
         db.close()
 
@@ -288,6 +290,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 user = User(telegram_id=update.effective_user.id)
                 db.add(user)
                 db.commit()
+            if user.is_banned:
+                context.user_data.pop('state', None)
+                await update.message.reply_text("You are banned from submitting confessions.")
+                return
                 db.refresh(user)
             
             # Parse tags

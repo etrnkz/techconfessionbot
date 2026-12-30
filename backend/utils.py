@@ -20,10 +20,12 @@ def validate_telegram_webapp_data(init_data: str) -> Optional[int]:
             return None
 
         auth_date_str = parsed.get("auth_date", [""])[0]
-        if auth_date_str:
-            auth_date = int(auth_date_str)
-            if abs(int(time.time()) - auth_date) > MAX_AUTH_AGE_SECONDS:
-                return None
+        if not auth_date_str:
+            return None
+        auth_date = int(auth_date_str)
+        age = int(time.time()) - auth_date
+        if age < -300 or age > MAX_AUTH_AGE_SECONDS:
+            return None
 
         data_check_string = "\n".join(
             f"{k}={v[0]}" for k, v in sorted(parsed.items()) if k != "hash"

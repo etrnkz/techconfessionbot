@@ -45,7 +45,7 @@ def get_current_user(
     
     user = db.query(User).filter(User.telegram_id == telegram_id).first()
     if not user:
-        user = User(telegram_id=telegram_id)
+        user = User(telegram_id=telegram_id, is_admin=(telegram_id in settings.admin_ids_list))
         db.add(user)
         db.commit()
         db.refresh(user)
@@ -330,7 +330,6 @@ def _update_channel_comment_count(confession_id: int, channel_message_id: int):
                         'inline_keyboard': [[{
                             'text': f'💬 View Comments ({comment_count})',
                             'url': bot_webapp_url,
-                            'style': 'PRIMARY'
                         }]]
                     }
                 }

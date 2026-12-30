@@ -7,6 +7,10 @@ import './App.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
+function countComments(list = []) {
+  return list.reduce((sum, c) => sum + 1 + countComments(c.replies), 0)
+}
+
 function App() {
   const [confession, setConfession] = useState(null)
   const [comments, setComments] = useState([])
@@ -80,6 +84,7 @@ function App() {
       loadReactions(confession.id)
     } catch (error) {
       console.error('Failed to react:', error)
+      alert(error.response?.data?.detail || 'Failed to update reaction')
     }
   }
 
@@ -128,7 +133,7 @@ function App() {
       </div>
 
       <div className="comments-section">
-        <h2>💬 Developer Comments ({comments.length})</h2>
+        <h2>💬 Developer Comments ({countComments(comments)})</h2>
         
         <CommentForm 
           onSubmit={(text) => handleCommentSubmit(text, replyTo)}

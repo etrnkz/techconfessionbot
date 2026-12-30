@@ -12,7 +12,7 @@ function CommentThread({ comment, onReply, depth = 0 }) {
   const shortId = comment.anonymous_id.split('-')[0]
 
   return (
-    <div className={`comment ${depth > 0 ? 'reply' : ''}`} style={{ marginLeft: `${depth * 20}px` }}>
+    <div className={`comment ${depth > 0 ? 'reply' : ''}`} style={{ marginLeft: `${Math.min(depth, 5) * 16}px` }}>
       <div className="comment-header">
         <span className="comment-author">@{shortId}</span>
         <span className="comment-date">{formatDate(comment.created_at)}</span>
