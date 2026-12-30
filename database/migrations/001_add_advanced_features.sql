@@ -67,7 +67,7 @@ CREATE INDEX IF NOT EXISTS idx_confessions_locked ON confessions(locked_by, lock
 CREATE INDEX IF NOT EXISTS idx_reactions_confession ON reactions(confession_id, reaction_type);
 CREATE INDEX IF NOT EXISTS idx_reactions_comment ON reactions(comment_id, reaction_type);
 CREATE INDEX IF NOT EXISTS idx_reactions_user ON reactions(user_id);
-CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(user_id, is_read) WHERE is_read = FALSE;
+CREATE INDEX IF NOT EXISTS idx_notifications_unread_partial ON notifications(user_id, is_read) WHERE is_read = FALSE;
 CREATE INDEX IF NOT EXISTS idx_user_stats_active ON user_stats(last_confession_at DESC, last_comment_at DESC);
 
 -- 8. Function to update user stats
@@ -100,6 +100,26 @@ CREATE TRIGGER trigger_update_confession_stats
     AFTER INSERT ON confessions
     FOR EACH ROW
     EXECUTE FUNCTION update_user_stats();
+
+CREATE OR REPLACE FUNCTION update_approved_confession_stats()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.status IS DISTINCT FROM 'approved' AND NEW.status = 'approved' THEN
+        INSERT INTO user_stats (user_id, approved_confessions, updated_at)
+        VALUES (NEW.user_id, 1, CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id) DO UPDATE SET
+            approved_confessions = user_stats.approved_confessions + 1,
+            updated_at = CURRENT_TIMESTAMP;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trigger_update_approved_confession_stats ON confessions;
+CREATE TRIGGER trigger_update_approved_confession_stats
+    AFTER UPDATE OF status ON confessions
+    FOR EACH ROW
+    EXECUTE FUNCTION update_approved_confession_stats();
 
 DROP TRIGGER IF EXISTS trigger_update_comment_stats ON comments;
 CREATE TRIGGER trigger_update_comment_stats

@@ -15,35 +15,20 @@ function App() {
   const [replyTo, setReplyTo] = useState(null)
 
   useEffect(() => {
-    // Initialize Telegram WebApp
-    const tg = window.Telegram.WebApp
-    tg.ready()
-    tg.expand()
+    const tg = window.Telegram?.WebApp
+    tg?.ready()
+    tg?.expand()
 
-    // Apply dark mode based on Telegram theme
-    if (tg.colorScheme === 'dark') {
+    if (tg?.colorScheme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark')
     }
 
-    // Get confession ID from URL or Telegram start parameter
-    let confessionId = null
-    
-    // Try to get from URL query parameter first
     const params = new URLSearchParams(window.location.search)
-    confessionId = params.get('confession')
-    
-    // If not in URL, try to get from Telegram WebApp start parameter
-    if (!confessionId && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-      // Format: confession_10 -> extract 10
-      const startParam = tg.initDataUnsafe.start_param
-      if (startParam.startsWith('confession_')) {
-        confessionId = startParam.replace('confession_', '')
-      }
-    }
+    let confessionId = params.get('confession')
 
-    console.log('Confession ID:', confessionId)
-    console.log('Start param:', tg.initDataUnsafe?.start_param)
-    console.log('Theme:', tg.colorScheme)
+    if (!confessionId && tg?.initDataUnsafe?.start_param?.startsWith('confession_')) {
+      confessionId = tg.initDataUnsafe.start_param.replace('confession_', '')
+    }
 
     if (confessionId) {
       loadConfession(confessionId)
@@ -84,16 +69,14 @@ function App() {
   }
 
   const handleReact = async (reactionType) => {
-    const tg = window.Telegram.WebApp
-    const initData = tg.initData
+    const initData = window.Telegram?.WebApp?.initData || ''
 
     try {
       await axios.post(
-        `${API_URL}/confessions/${confession.id}/react?reaction_type=${reactionType}`,
+        `${API_URL}/confessions/${confession.id}/react?reaction_type=${encodeURIComponent(reactionType)}`,
         {},
         { headers: { Authorization: initData } }
       )
-      // Reload reactions
       loadReactions(confession.id)
     } catch (error) {
       console.error('Failed to react:', error)
@@ -101,8 +84,7 @@ function App() {
   }
 
   const handleCommentSubmit = async (text, parentId = null) => {
-    const tg = window.Telegram.WebApp
-    const initData = tg.initData
+    const initData = window.Telegram?.WebApp?.initData || ''
 
     try {
       await axios.post(
@@ -110,13 +92,11 @@ function App() {
         { text, parent_id: parentId },
         { headers: { Authorization: initData } }
       )
-
-      // Reload comments
       loadComments(confession.id)
       setReplyTo(null)
     } catch (error) {
       console.error('Failed to post comment:', error)
-      alert('Failed to post comment')
+      alert(error.response?.data?.detail || 'Failed to post comment')
     }
   }
 

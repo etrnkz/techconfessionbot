@@ -6,5 +6,5 @@ psycopg2-binary
 pydantic
 pydantic-settings
 python-dotenv
-httpx
+requests
 python-multipart

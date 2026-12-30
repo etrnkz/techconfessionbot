@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     
     @property
     def admin_ids_list(self) -> List[int]:
-        return [int(id.strip()) for id in self.telegram_admin_ids.split(",")]
+        ids = []
+        for raw in (self.telegram_admin_ids or "").split(","):
+            raw = raw.strip()
+            if raw.isdigit():
+                ids.append(int(raw))
+        return ids
 
 settings = Settings()

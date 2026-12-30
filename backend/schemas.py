@@ -1,9 +1,9 @@
-from pydantic import BaseModel, UUID4
+from pydantic import BaseModel, Field, UUID4
 from typing import Optional, List
 from datetime import datetime
 
 class ConfessionCreate(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=4000)
     tags: List[str] = []
 
 class ConfessionResponse(BaseModel):
@@ -18,7 +18,7 @@ class ConfessionResponse(BaseModel):
         from_attributes = True
 
 class CommentCreate(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=2000)
     parent_id: Optional[int] = None
 
 class CommentResponse(BaseModel):

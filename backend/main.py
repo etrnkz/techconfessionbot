@@ -18,12 +18,17 @@ logger = logging.getLogger(__name__)
 # Create tables
 Base.metadata.create_all(bind=engine)
 
+VALID_REACTIONS = {"deploy", "code", "bug", "fire", "facepalm", "performance"}
+
 app = FastAPI(title="Anonymous Confession API")
 
-# CORS
+allowed_origins = [settings.webapp_url]
+if settings.environment == "development":
+    allowed_origins.extend(["http://localhost:3000", "http://localhost:5173"])
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -285,7 +290,7 @@ def _create_notifications(comment: Comment, confession: Confession, commenter: U
                 'text': message
             }
             
-            logger.info(f"Sending POST to {url} with chat_id={user.telegram_id}")
+            logger.info(f"Sending notification to chat_id={user.telegram_id}")
             response = requests.post(url, json=payload, timeout=5)
             
             if response.status_code == 200:
@@ -430,9 +435,7 @@ def add_reaction(
     """Add or toggle reaction to confession."""
     from models import Reaction
     
-    # Validate reaction type
-    valid_reactions = ['love', 'laugh', 'wow', 'sad', 'angry', 'like']
-    if reaction_type not in valid_reactions:
+    if reaction_type not in VALID_REACTIONS:
         raise HTTPException(status_code=400, detail="Invalid reaction type")
     
     # Check if confession exists
@@ -494,9 +497,7 @@ def add_comment_reaction(
     """Add or toggle reaction to comment."""
     from models import Reaction
     
-    # Validate reaction type
-    valid_reactions = ['love', 'laugh', 'wow', 'sad', 'angry', 'like']
-    if reaction_type not in valid_reactions:
+    if reaction_type not in VALID_REACTIONS:
         raise HTTPException(status_code=400, detail="Invalid reaction type")
     
     # Check if comment exists
