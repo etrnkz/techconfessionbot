@@ -1,0 +1,21 @@
+name = "tech-confession-webapp"
+main = "dist/index.js"
+compatibility_date = "2024-03-01"
+
+[site]
+bucket = "./dist"
+
+[[routes]]
+pattern = "*"
+custom_domain = true
+
+[env.production]
+name = "tech-confession-webapp"
+
+[build]
+command = "npm run build"
+cwd = "."
+watch_dir = "src"
+
+[vars]
+ENVIRONMENT = "production"

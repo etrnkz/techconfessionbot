@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-telegram-bot>=21.0
+sqlalchemy
+psycopg2-binary
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+python-multipart

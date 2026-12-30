@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.local
+*.session
+*.session-journal
+*.session-shm
+*.session-wal
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# Node / Build
+node_modules/
+dist/
+build/
+.wrangler/
+.DS_Store
+
+# Archives & Tooling
+webapp.zip
+archive_docs/
+.vscode/
+.idea/
+.zencoder/
+.zenflow/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
